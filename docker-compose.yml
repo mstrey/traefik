@@ -65,6 +65,8 @@ services:
       - "--providers.docker.exposedByDefault=false"
       - "--entrypoints.web.address=:80"
       - "--entrypoints.web.forwardedheaders.trustedips=172.18.0.0/16"
+      # Aplica o bloqueio do CrowdSec em TODOS os sites que passam pelo entrypoint web
+      - "--entrypoints.web.http.middlewares=crowdsec@docker"
       - "--log.level=INFO"
       - "--accesslog=true"
       - "--accesslog.filepath=/var/log/traefik/access.log"
@@ -87,6 +89,16 @@ services:
       - "traefik.http.middlewares.dashboard-redirect.redirectregex.replacement=https://$${1}/dashboard/"
       # Repassa para todos os serviços informação de acesso por HTTPS
       - "traefik.http.middlewares.ssl-header.headers.customrequestheaders.X-Forwarded-Proto=https"
+      # Bouncer do CrowdSec: bloqueia os IPs banidos (aplicado no entrypoint web)
+      - "traefik.http.middlewares.crowdsec.plugin.bouncer.enabled=true"
+      - "traefik.http.middlewares.crowdsec.plugin.bouncer.crowdsecmode=stream"
+      - "traefik.http.middlewares.crowdsec.plugin.bouncer.crowdseclapischeme=http"
+      - "traefik.http.middlewares.crowdsec.plugin.bouncer.crowdseclapihost=crowdsec:8080"
+      - "traefik.http.middlewares.crowdsec.plugin.bouncer.crowdseclapikey=${TOKEN_BOUNCER}"
+      # -1: se o CrowdSec ficar fora do ar, continua liberando o tráfego
+      - "traefik.http.middlewares.crowdsec.plugin.bouncer.updatemaxfailure=-1"
+      # Mesma faixa do trustedips, para identificar o IP real do visitante
+      - "traefik.http.middlewares.crowdsec.plugin.bouncer.forwardedheaderstrustedips=172.18.0.0/16"
 
 
   error-pages:
@@ -137,6 +149,7 @@ services:
     volumes:
       - ./crowdsec-db:/var/lib/crowdsec/data       # Banco de dados persistente
       - ./crowdsec-config:/etc/crowdsec            # Configurações
+      - ./crowdsec/acquis-traefik.yaml:/etc/crowdsec/acquis.d/traefik.yaml:ro # Logs que o CrowdSec deve ler
       - ./traefik_logs:/var/log/traefik:ro         # Lê os logs do Traefik (Read Only)
 
   homer:

@@ -1,0 +1,7 @@
+# Montado em /etc/crowdsec/acquis.d/traefik.yaml
+# Faz o CrowdSec ler o log de acesso do Traefik
+source: file
+filenames:
+  - /var/log/traefik/access.log
+labels:
+  type: traefik
