@@ -206,7 +206,6 @@ services:
       - DOCKER_USR=root
       - PGID=991 # GID do grupo docker no host: permite ao coletor docker ler o docker.sock
       - DO_NOT_TRACK=1 # Desativa telemetria para economizar rede/processamento
-      - NETDATA_UPDATE_EVERY=60 # CRÍTICO: Muda coleta de 1s para 60s (salva I/O e CPU)
     deploy:
       resources:
         limits:
