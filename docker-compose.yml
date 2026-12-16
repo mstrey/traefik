@@ -200,8 +200,11 @@ services:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
+      # rslave: montagem/desmontagem do HD externo no host aparece no container (alerta hd_externo_desmontado)
+      - /mnt:/host/mnt:ro,rslave
     environment:
       - DOCKER_USR=root
+      - PGID=991 # GID do grupo docker no host: permite ao coletor docker ler o docker.sock
       - DO_NOT_TRACK=1 # Desativa telemetria para economizar rede/processamento
       - NETDATA_UPDATE_EVERY=60 # CRÍTICO: Muda coleta de 1s para 60s (salva I/O e CPU)
     deploy:
