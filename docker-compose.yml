@@ -176,7 +176,7 @@ services:
       - "traefik.http.routers.homer.entrypoints=web"
       - "traefik.http.services.homer.loadbalancer.server.port=8080"
   netdata:
-    image: netdata/netdata:latest
+    image: netdata/netdata:stable
     container_name: netdata
     restart: unless-stopped
     hostname: ${NODE_NAME}
