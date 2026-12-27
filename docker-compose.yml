@@ -210,7 +210,7 @@ services:
       resources:
         limits:
           cpus: "1.0"
-          memory: 512M
+          memory: 1G # 512M causava releitura constante do dbengine no SD (page cache despejado no limite)
     healthcheck:
       test: ["CMD", "curl", "-s", "-f", "http://127.0.0.1:19999/api/v1/info"]
       interval: 60s
