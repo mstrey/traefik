@@ -184,6 +184,7 @@ services:
     image: netdata/netdata:stable
     container_name: netdata
     restart: unless-stopped
+    stop_grace_period: 2m # 10s (padrao) causava SIGKILL e perda das metricas ainda em memoria
     hostname: ${NODE_NAME}
     pid: host
     networks:
