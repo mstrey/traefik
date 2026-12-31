@@ -72,6 +72,8 @@ services:
       - "--accesslog.filepath=/var/log/traefik/access.log"
       - "--experimental.plugins.bouncer.modulename=github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin"
       - "--experimental.plugins.bouncer.version=v1.4.6"
+      # Se o download do plugin falhar, encerra (e o restart tenta de novo) em vez de subir com todos os sites em 404
+      - "--experimental.abortonpluginfailure=true"
 # para ver mais dados no log, comentar a linha acima e descomentar as 4 abaixo.
 #      - --log.level=DEBUG
 #      - --accesslog.format=json # Formato JSON detalha melhor a duração
